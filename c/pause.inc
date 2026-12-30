@@ -6,7 +6,7 @@
 #define FIRST2 3.                   /* the marker in the first two frames of an over, where a callsign is likely */
 #define KNOWN 8
 typedef struct { cd y[56]; double d[80], all; } pframe;      /* a frame, weighted; its 80 soft bits; what voice would give */
-typedef struct { double sum[4][80]; char part[2][8]; int has; unsigned id[KNOWN]; int kind[KNOWN], n; cd was[56]; double wc[56]; int before, k; pframe head[2], tail[2]; int nh, nt; } pause_t;
+typedef struct { double sum[4][80]; char part[2][8]; int has; unsigned id[KNOWN]; int kind[KNOWN], n; cd was[56]; double wc[56]; int before, k; pframe head[2], tail[2]; int nh, nt; double mark; } pause_t;
 
 static int par7(int x) { x ^= x >> 4; x ^= x >> 2; x ^= x >> 1; return x & 1; }
 static int mark_at(int i) { return i * 7 / 2 + 1; }
@@ -76,6 +76,7 @@ static void pause_end(pause_t *p, char *text) {
 static int pause_is(pause_t *p, const pframe *f, int head, char *text) {
     double mk[4]; int k = 0; unsigned n;
     for (int q = 0; q < 4; q++) { mk[q] = 0; for (int i = 0; i < 16; i++) { int j = mark_at(i); mk[q] += cmul(mark(q, i), f->y[j]).re - ln_i0(sqrt(pw(f->y[j]))); } if (mk[q] > mk[k]) k = q; }
+    p->mark = mk[k];
     if (mk[k] >= (head ? FIRST2 : SURE)) {
         for (int i = 0; i < 80; i++) p->sum[k][i] += f->d[i];
         if ((pause_solve(p->sum[k], &n) && pause_like(f, k, n) >= SURE) || (pause_solve(f->d, &n) && pause_like(f, k, n) >= SURE)) pause_found(p, k, n, text);

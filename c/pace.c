@@ -96,7 +96,7 @@ typedef struct {
     double pos, e_at, skip, num; int e_late, said, follow, fresh, strong, good, chirps, found, moved; find_t h; mem_t mem;
     frame_t out[PACE_AT_ONCE]; int nout, worked; long steps;
     char call[12], grid[8], over_call[12]; pace_event ev[HEARD]; int nev, first; pace_event hold, last; int held; pause_t pause;      /* what was heard; one that waits until strength and tuning are known; the last one told */
-    over ended; int old_call; float loud;      /* the over the last frames came from, for a callsign read when it is done; over_call is of the over before */
+    over ended; int old_call, called; float loud;      /* the over the last frames came from, for a callsign read when it is done; over_call is of the over before */
 } receiver;
 
 struct pace_modem { sender t; receiver r; pace_net_t *net; pace_options opt; char call[12], grid[8]; float part_tx[PACE_SPEECH], part_rx[PACE_AIR]; int ntx, nrx; };
@@ -247,17 +247,24 @@ int pace_modem_tx(pace_modem *m, int key, const float *speech, float *air) {
     tx_audio(t, air); int busy = t->on || t->nq || t->begin; for (int i = 60; i < 240; i++) busy |= pw(t->w[i]) > 0; return busy;
 }
 
+#define HUSH -1.f      /* after the callsign frames: 60 ms more of silence for the last of their noise, then 60 ms up. The first syllable comes just after that, 120 ms behind its frame's first sample */
 int pace_modem_rx(pace_modem *m, const float *air, float *speech) {
     receiver *r = &m->r; int n = 0; front_feed(&r->f, air); rx_step(r);
     for (int i = 0; i < r->nout; i++) {
         frame_t *x = &r->out[i]; char t[12]; if (x->fresh) { if (r->pause.k) { char w[12]; int old = r->old_call; strcpy(w, r->over_call); pause_end(&r->pause, t); if (*t) in_pause(r, &r->ended, t); strcpy(r->over_call, w); r->old_call = old; }
             if (r->old_call) r->over_call[0] = 0; r->old_call = 0; pause_new(&r->pause); if (m->net) pace_reset_decoder(m->net); }
-        { const over *o = r->o ? r->o : r->e; if (o) r->ended = *o; pause_look(&r->pause, x->z, x->c, r->chirps, t); if (*t) in_pause(r, &r->ended, t); }
+        int is; { const over *o = r->o ? r->o : r->e; if (o) r->ended = *o; is = pause_look(&r->pause, x->z, x->c, r->chirps, t); if (*t) in_pause(r, &r->ended, t); }
         if (x->quiet) for (int q = 0; q < 56; q++) { x->z[q] = c_(0, 0); x->c[q] = -2; }
         if (!m->net) continue;
-        int n0 = n; if (x->fresh) r->loud = 1;
+        int n0 = n; if (x->fresh) { r->loud = 1; r->called = 0; }
+        int hush = 0;
+        if (r->chirps && r->pause.k <= 2) {                                    /* right after the start come two callsign frames. The network, just reset, makes a burst of noise of them, also of blanks: not heard. Blanks prepare it best for the voice (silence as a sender makes it: worse). Not recognized on a weak signal, but not clearly voice either: most likely still a callsign */
+            double mc = 0; for (int q = 0; q < 56; q++) mc += x->c[q] / 56;
+            hush = is || r->called || (mc < .5 && r->pause.mark > -10); r->called |= is; if (hush) for (int q = 0; q < 56; q++) { x->z[q] = c_(0, 0); x->c[q] = -2; }
+        }
         for (int l = 0; l < 4; l++) { float s[28], c[14]; for (int v = 0; v < 14; v++) { const cd *z = &x->z[4 * v + l]; s[2 * v] = (float)z->re; s[2 * v + 1] = (float)z->im; c[v] = (float)x->c[4 * v + l]; } n += pace_decode_frame(m->net, s, c, speech + n); }
-        float to = x->quiet ? 0 : 1; for (int j = n0; j < n; j++) { r->loud += (to > r->loud ? 1 : -1) * dmin(fabs(to - r->loud), 1 / 960.); speech[j] *= r->loud; }      /* the signal is gone: silence, 60 ms down and up; the network alone would leave a soft hiss */
+        float to = x->quiet ? 0 : 1; for (int j = n0; j < n; j++) { r->loud += (to > r->loud ? 1 : -1) * dmin(fabs(to - r->loud), 1 / 960.); speech[j] *= dmax(r->loud, 0); }      /* the signal is gone: silence, 60 ms down and up; the network alone would leave a soft hiss */
+        if (hush) { memset(speech + n0, 0, sizeof(float) * (size_t)(n - n0)); r->loud = HUSH; }
     }
     if (!r->o && r->pause.k) { char t[12]; pause_end(&r->pause, t); if (*t) in_pause(r, &r->ended, t); }
     return n;

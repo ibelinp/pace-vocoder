@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-#define PACE_VERSION "1.0.0"
+#define PACE_VERSION "1.0.1"
 
 /* ---- the nine calls ---- */
 typedef struct pace_modem pace_t;
