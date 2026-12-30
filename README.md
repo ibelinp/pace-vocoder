@@ -2,7 +2,7 @@
 
 <p align="center"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-cdc9be?style=flat-square&labelColor=0f1216"> <img alt="Plain C99" src="https://img.shields.io/badge/plain-C99-257de0?style=flat-square&labelColor=0f1216"> <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-f28a3c?style=flat-square&labelColor=0f1216"></p>
 
-<p align="center"><b><a href="#how-it-compares">How it compares</a></b> &nbsp;·&nbsp; <b><a href="#listen">Listen</a></b> &nbsp;·&nbsp; <b><a href="#try-it">Try it</a></b> &nbsp;·&nbsp; <b><a href="docs/results.md">Results</a></b> &nbsp;·&nbsp; <b><a href="docs/waveform.md">The signal</a></b> &nbsp;·&nbsp; <b><a href="https://github.com/ibelinp/nora-vocoder">NORA</a></b></p>
+<p align="center"><b><a href="#how-it-compares">How it compares</a></b> &nbsp;·&nbsp; <b><a href="#listen">Listen</a></b> &nbsp;·&nbsp; <b><a href="#try-it">Try it</a></b> &nbsp;·&nbsp; <b><a href="docs/results.md">Results</a></b> &nbsp;·&nbsp; <b><a href="docs/waveform.md">The signal</a></b> &nbsp;·&nbsp; <b><a href="https://github.com/ibelinp/nora-vocoder">NORA</a></b> &nbsp;·&nbsp; <b><a href="https://github.com/ibelinp/hamdv">HamDV</a></b></p>
 
 <p align="center"><b>P</b>hase <b>A</b>utoencoded <b>C</b>ompact <b>E</b>mission</p>
 
@@ -85,6 +85,10 @@ On the air:
 - Upper sideband, with the signal centered on 1500 Hz in the audio. The receiver finds it up to 50 Hz off tune.
 - A filter of 2.4 kHz or wider. Noise reduction, notch and speech compression off.
 - Drive below the point where the ALC acts.
+
+## Programs with PACE
+
+[HamDV](https://github.com/ibelinp/hamdv), a digital voice program for Windows, macOS and Linux, will get PACE V1 next. It already has NORA V2, Mondrian and RADE V2.
 
 ## Use it in your program
 
