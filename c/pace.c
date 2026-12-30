@@ -112,8 +112,9 @@ static void tell(receiver *r) {      /* the event that waited goes out, with the
 }
 static void heard(receiver *r, const over *o, const char *c, int wait) {
     if (!*c) return;
-    pace_event v; memset(&v, 0, sizeof v); if (is_grid(c)) strcpy(r->grid, c); else { if (strcmp(c, r->call)) r->grid[0] = 0; strcpy(r->call, c); strcpy(r->over_call, c); r->old_call = 0; strcpy(v.call, c); }
-    tell(r); strcpy(v.grid, r->grid); if (is_grid(c)) strcpy(v.call, r->call);
+    pace_event v; memset(&v, 0, sizeof v); int g = is_grid(c), own = *r->over_call && !strcmp(r->over_call, r->call);      /* a locator belongs to the callsign heard in the same over, never to the station before */
+    if (g) { if (own) strcpy(r->grid, c); } else { if (strcmp(c, r->call)) r->grid[0] = 0; strcpy(r->call, c); strcpy(r->over_call, c); r->old_call = 0; strcpy(v.call, c); }
+    tell(r); strcpy(v.grid, g ? c : r->grid); if (g && own) strcpy(v.call, r->call);
     v.snr = o->k >= 0 ? o->meter : -10 * log10(6 * dmax(dmax(o->n0, 1e-300) / dmax(o->S, 1e-12 * o->pt) - OWN, 1 / 600.)); v.hz = o->f0 + o->f; v.time = (double)r->steps * .12; r->hold = v; r->held = 1; if (!wait) { over *a = r->o, *b = r->e; r->o = NULL; r->e = NULL; tell(r); r->o = a; r->e = b; }
 }
 
