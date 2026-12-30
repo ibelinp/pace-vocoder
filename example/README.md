@@ -1,0 +1,1 @@
+`speech.wav` is from the CSTR VCTK Corpus 0.92, speaker p266, sentences 002 to 004, converted to 16 kHz, trimmed and set to an even loudness. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The speaker was not used to train the networks.
