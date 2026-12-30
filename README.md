@@ -88,7 +88,7 @@ On the air:
 
 ## Programs with PACE
 
-[HamDV](https://github.com/ibelinp/hamdv), a digital voice program for Windows, macOS and Linux, will get PACE V1 next. It already has NORA V2, Mondrian and RADE V2.
+[HamDV](https://github.com/ibelinp/hamdv) puts PACE V1 on the air with your radio and sound card, next to NORA V2, Mondrian and RADE V2. [Download it for Windows](https://github.com/ibelinp/hamdv/releases/latest), or build it yourself on macOS and Linux.
 
 ## Use it in your program
 
