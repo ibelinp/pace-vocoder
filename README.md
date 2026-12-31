@@ -83,7 +83,8 @@ c/pace rx -w weights/pace.bin onair.wav out.wav
 On the air:
 
 - Upper sideband, with the signal centered on 1500 Hz in the audio. The receiver finds it up to 50 Hz off tune.
-- A filter of 2.4 kHz or wider. Noise reduction, notch and speech compression off.
+- A filter of 2.4 kHz or wider. If you narrow it on receive, keep at least 1100 to 1900 Hz: a filter that cuts into the signal costs words and causes dropouts.
+- Noise reduction, notch and speech compression off.
 - Drive below the point where the ALC acts.
 
 ## Programs with PACE
